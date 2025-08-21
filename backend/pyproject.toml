@@ -1,37 +1,59 @@
+# pyproject.toml
+# NSFW 비디오 필터링 시스템 프로젝트 설정 파일
+#
+# 이 파일은 프로젝트의 메타데이터, 의존성, 빌드 설정을 정의합니다.
+# Python 패키징 표준(PEP 518)을 따르는 현대적인 프로젝트 설정 방식입니다.
+
 [project]
-name = "backend"
-version = "0.1.0"
-description = "NSFW Video Filter using OpenNSFW2 and NudeNet"
-readme = "README.md"
-requires-python = ">=3.11"
+# 프로젝트 기본 정보
+name = "backend"                                    # 패키지 이름
+version = "0.1.0"                                  # 버전 (시맨틱 버저닝)
+description = "NSFW Video Filter using Hugging Face models and NudeNet"  # 프로젝트 설명
+readme = "README.md"                               # README 파일 경로
+requires-python = ">=3.11"                         # 최소 Python 버전 요구사항
+
+# 프로젝트 의존성 패키지들
 dependencies = [
-    "fastapi>=0.104.0",
-    "uvicorn>=0.24.0",
-    "python-multipart>=0.0.6",
-    "opencv-python>=4.8.0",
-    "numpy>=1.24.0",
-    "pillow>=10.0.0",
-    "onnxruntime>=1.16.0",
-    "nudenet>=2.0.9",
-    "requests>=2.31.0",
-    "aiofiles>=23.2.0",
-    "ffmpeg-python>=0.2.0",
-    "nsfw-detector>=1.1.1",
-    "torch>=2.8.0",
-    "torchvision>=0.23.0",
-    "open-clip-torch>=3.1.0",
-    "scikit-learn>=1.7.1",
+    # 웹 프레임워크 및 서버
+    "fastapi>=0.104.0",                            # FastAPI 웹 프레임워크 (API 서버용)
+    "uvicorn>=0.24.0",                             # ASGI 서버 (FastAPI 실행용)
+    "python-multipart>=0.0.6",                     # 파일 업로드 처리용
+    
+    # 컴퓨터 비전 및 이미지 처리
+    "opencv-python>=4.8.0",                        # OpenCV (이미지/비디오 처리)
+    "numpy>=1.24.0",                               # 수치 계산 라이브러리
+    "pillow>=10.0.0",                              # PIL/Pillow (이미지 처리)
+    
+    # 머신러닝 및 AI 모델 (Hugging Face 기반)
+    "transformers>=4.35.0",                        # Hugging Face Transformers
+    "torch>=2.8.0",                                # PyTorch (딥러닝 프레임워크)
+    "torchvision>=0.23.0",                         # PyTorch 비전 라이브러리
+    "accelerate>=0.24.0",                          # Hugging Face 가속화 라이브러리
+    
+    # NSFW 탐지 및 객체 탐지
+    "nudenet>=2.0.9",                              # NudeNet (성적 콘텐츠 탐지)
+    "onnxruntime>=1.16.0",                         # ONNX 런타임 (모델 추론 최적화)
+    "scikit-learn>=1.7.1",                         # 머신러닝 유틸리티
+    
+    # 유틸리티 및 기타
+    "requests>=2.31.0",                            # HTTP 요청 라이브러리
+    "aiofiles>=23.2.0",                            # 비동기 파일 I/O
+    "ffmpeg-python>=0.2.0",                        # FFmpeg Python 바인딩
 ]
 
+# 빌드 시스템 설정
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["hatchling"]                           # 빌드 도구
+build-backend = "hatchling.build"                  # 빌드 백엔드
 
+# 휠 패키지 빌드 설정
 [tool.hatch.build.targets.wheel]
-packages = ["."]
+packages = ["."]                                   # 현재 디렉토리를 패키지로 빌드
 
+# uv 패키지 관리자 설정
 [tool.uv]
+# 개발 의존성 (테스트, 개발 도구 등)
 dev-dependencies = [
-    "pytest>=7.4.0",
-    "pytest-asyncio>=0.21.0"
+    "pytest>=7.4.0",                               # 테스트 프레임워크
+    "pytest-asyncio>=0.21.0"                       # 비동기 테스트 지원
 ]
