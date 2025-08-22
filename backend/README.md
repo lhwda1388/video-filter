@@ -143,23 +143,6 @@ det = NudeBoxes(score_th=0.6)  # 신뢰도 임계값
 clf = OpenNSFW2()  # 기본 설정 사용
 ```
 
-## 🎨 시각화 도구
-
-### 바운딩 박스 그리기
-```python
-from utils.viz import overlay_boxes
-
-# 탐지된 객체에 바운딩 박스 그리기
-overlay_boxes('input.jpg', boxes, 'output.jpg')
-```
-
-### 블러 처리
-```python
-from utils.viz import blur_regions
-
-# 탐지된 영역에 블러 효과 적용
-blur_regions('input.jpg', boxes, 'blurred.jpg')
-```
 
 ## 🔍 모델 정보
 
@@ -174,10 +157,6 @@ blur_regions('input.jpg', boxes, 'blurred.jpg')
 - **출력**: 8개 카테고리 (FACE_F, BREAST_F, GENITALIA_F 등)
 - **특징**: 바운딩 박스 제공, 세밀한 객체 탐지
 
-### CLIP (선택적)
-- **개발사**: OpenAI
-- **아키텍처**: Vision Transformer
-- **특징**: 멀티모달 학습, 강력한 특징 표현
 
 ## 📈 성능 최적화
 

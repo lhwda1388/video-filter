@@ -18,6 +18,7 @@
 """
 
 from pipeline import run as run_pipeline
+from models.classifier_shield_gemma import ShieldGemmaClassifier
 
 def main(video_path="test-video/BigBuckBunny.mp4"):  # 경로 수정
     """
@@ -35,7 +36,7 @@ def main(video_path="test-video/BigBuckBunny.mp4"):  # 경로 수정
     """
     try:
         # 파이프라인 실행
-        result = run_pipeline(video_path)
+        result = run_pipeline(video_path = video_path, classifier=ShieldGemmaClassifier())
         
         # 결과 출력
         print(f"비디오 분석 완료: {video_path}")

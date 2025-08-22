@@ -27,8 +27,9 @@ from transformers import pipeline
 from PIL import Image
 import numpy as np
 from typing import List, Union
+from models.classifier import Classifier
 
-class HuggingFaceNSFWClassifier:
+class HuggingFaceNSFWClassifier(Classifier):
     """
     Hugging Face 기반 NSFW 이미지 분류기
     

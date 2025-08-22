@@ -27,8 +27,9 @@ NSFW 비디오 필터링 메인 파이프라인
 import os, glob, json
 from utils.ffmpeg_io import extract_frames
 from models.classifier_huggingface import HuggingFaceNSFWClassifier  # Hugging Face 기반으로 변경
-from models.detector_nudenet import NudeBoxes
+# from models.detector_nudenet import NudeBoxes  # 객체 탐지 단계 제거
 from utils.smoothing import segments_from_mask
+from models.classifier import Classifier
 
 # 파이프라인 설정 상수들
 FPS = 2                    # 프레임 추출 FPS (초당 2프레임)
@@ -37,7 +38,7 @@ K_CONSEC = 4              # 최소 연속 프레임 수 (4프레임 이상 연�
 MIN_SEC = 2.0             # 최소 세그먼트 길이 (2초 이상)
 BLOCK_SEC = 1.0
 
-def run(video_path: str):
+def run(video_path: str, test_frames: list[str] = None, classifier: Classifier = None):
     """
     NSFW 비디오 필터링 파이프라인을 실행합니다.
     
@@ -68,13 +69,17 @@ def run(video_path: str):
     workdir = extract_frames(video_path, fps=FPS)  # frames/*.jpg
     
     # 추출된 프레임 파일들의 경로를 정렬된 리스트로 가져오기
-    frames = sorted(glob.glob(os.path.join(workdir, "*.jpg")))
+    frames = []
+    if test_frames:
+        frames = test_frames
+    else:
+        frames = sorted(glob.glob(os.path.join(workdir, "*.jpg")))
 
-    print('frames', frames)
+    print('frames length', len(frames))
 
     # 2단계: NSFW 분류 (배치 처리)
     # Hugging Face 기반 분류기를 초기화하고 모든 프레임을 한 번에 분류
-    clf = HuggingFaceNSFWClassifier()              # Hugging Face 기반으로 변경
+    clf = classifier or HuggingFaceNSFWClassifier()              # Hugging Face 기반으로 변경
     p_list = clf.predict(frames)                   # 0~1 nsfw 확률 리스트(프레임 순서)
 
     print('p_list', p_list)
@@ -88,32 +93,9 @@ def run(video_path: str):
     # 연속된 K_CONSEC(2) 프레임 이상이고 MIN_SEC(0.5초) 이상인 구간만 유지
     rough_segs = segments_from_mask(mask, fps=FPS, min_frames=K_CONSEC, min_seconds=MIN_SEC)
 
-    # 4단계: 객체 탐지 (의심 구간의 프레임만)
-    # NudeNet 탐지기를 사용하여 의심 구간의 프레임에서만 객체 탐지 수행
-    # 이를 통해 근거를 확보하고 오탐을 줄입니다
-    det = NudeBoxes(score_th=0.6)  # 객체 탐지 임계값
-    final_marks = []
-    
-    # 각 의심 구간에 대해 객체 탐지 수행
-    for s, e in rough_segs:
-        # 구간의 시작과 끝 프레임 인덱스 계산
-        f_idx = range(int(s*FPS), int(e*FPS)+1)
-        
-        # 구간 내의 각 프레임에 대해 객체 탐지
-        for i in f_idx:
-            # NudeNet으로 성적 콘텐츠 객체 탐지
-            boxes = det.detect(frames[i])  # [{'label','score','box'}...]
-            
-            # 탐지된 객체 중 신뢰도 0.3 이상인 것이 있으면 해당 프레임을 마킹
-            if any(b['score'] >= 0.3 for b in boxes):
-                final_marks.append(i)
-
-    # 5단계: 최종 구간화 및 의사결정
-    # 객체 탐지로 확인된 프레임들만 True로 하는 새로운 마스크 생성
-    mask2 = [i in set(final_marks) for i in range(len(frames))]
-    
-    # 최종 마스크를 시간 세그먼트로 변환
-    final_segs = segments_from_mask(mask2, fps=FPS, min_frames=K_CONSEC, min_seconds=MIN_SEC)
+    # 4단계: 최종 구간화 및 의사결정
+    # 분류 결과를 직접 사용 (객체 탐지 단계 제거)
+    final_segs = rough_segs
 
     # 최종 의사결정 로직
     decision = "clean"  # 기본값: 깨끗함
